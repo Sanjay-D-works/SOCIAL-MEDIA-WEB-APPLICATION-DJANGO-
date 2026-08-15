@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Application Project Report</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.7;
+      margin: 40px;
+      color: #1f2937;
+      background: #f8fafc;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px 50px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-radius: 12px;
+    }
+    h1, h2, h3 { color: #111827; }
+    h1 { text-align: center; border-bottom: 3px solid #2563eb; padding-bottom: 10px; }
+    h2 { background: #eff6ff; padding: 12px 16px; border-left: 6px solid #2563eb; }
+    ul { padding-left: 20px; }
+    .box { background: #f9fafb; border: 1px solid #e5e7eb; padding: 18px 20px; border-radius: 10px; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: left; }
+    th { background: #dbeafe; }
+    .small { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Social Media Web Application Project Report</h1>
+
+    <div class="box">
+      <strong>Project Name:</strong> Django Social Media Web Application<br>
+      <strong>Technology Stack:</strong> Python, Django, Django REST Framework, SQLite/PostgreSQL, HTML/CSS, Docker, GitHub Actions<br>
+      <strong>Project Type:</strong> Full-stack social networking app with API and deployment support
+    </div>
+
+    <h2>1. Project Overview</h2>
+    <p>This project is a social media web application where users can register, login, create profiles, upload posts, like content, follow other users, and explore a social feed. It was upgraded to include REST APIs, automated tests, query optimization, Docker support, and CI/CD integration so it can be used for a real-world interview project or portfolio demo.</p>
+
+    <h2>2. Problem Statement</h2>
+    <ul>
+      <li>No REST API layer for external clients or mobile integration</li>
+      <li>No automated testing for reliability and regression protection</li>
+      <li>N+1 query problems causing inefficient database access</li>
+      <li>No deployment support with Docker</li>
+      <li>No automated CI checks in GitHub</li>
+    </ul>
+
+    <h2>3. Project Features</h2>
+    <ul>
+      <li>User signup and signin</li>
+      <li>Profile creation and update</li>
+      <li>Post upload with image and caption</li>
+      <li>Like/unlike functionality</li>
+      <li>Follow/unfollow user logic</li>
+      <li>User search and feed generation</li>
+      <li>Paginated API endpoints</li>
+      <li>Docker deployment and CI/CD automation</li>
+    </ul>
+
+    <h2>4. Tech Stack and Why It Was Used</h2>
+    <table>
+      <tr><th>Technology</th><th>Use</th><th>Why</th></tr>
+      <tr><td>Django</td><td>Core backend framework</td><td>Fast, secure, scalable full-stack development</td></tr>
+      <tr><td>DRF</td><td>API layer</td><td>Standard JSON API with authentication and pagination</td></tr>
+      <tr><td>SQLite</td><td>Development database</td><td>Easy local setup and testing</td></tr>
+      <tr><td>PostgreSQL</td><td>Production-ready DB</td><td>Scalable, reliable, enterprise-friendly</td></tr>
+      <tr><td>Docker</td><td>Container deployment</td><td>Consistent environment and one-command setup</td></tr>
+      <tr><td>GitHub Actions</td><td>CI/CD</td><td>Automated testing on push/PR</td></tr>
+      <tr><td>Coverage.py</td><td>Performance & quality tracking</td><td>Measures test coverage</td></tr>
+    </table>
+
+    <h2>5. Workflow of the Project</h2>
+    <div class="box">
+      <strong>Step 1:</strong> User registers and profile is created automatically.<br>
+      <strong>Step 2:</strong> User logs in and updates bio, location, and profile picture.<br>
+      <strong>Step 3:</strong> User uploads a post with image and caption.<br>
+      <strong>Step 4:</strong> Other users can follow or like the post.<br>
+      <strong>Step 5:</strong> The app builds a feed of posts from followed users.<br>
+      <strong>Step 6:</strong> REST API exposes the same logic to other clients.<br>
+      <strong>Step 7:</strong> Query optimization reduces database load and response time.<br>
+      <strong>Step 8:</strong> Automated tests verify correctness and CI validates the repository.<br>
+    </div>
+
+    <h2>6. Models Used</h2>
+    <ul>
+      <li><strong>Profile:</strong> user profile information and image</li>
+      <li><strong>Post:</strong> post content, image, caption, likes count</li>
+      <li><strong>LikePost:</strong> stores who liked which post</li>
+      <li><strong>FollowersCount:</strong> stores follow relationships</li>
+    </ul>
+
+    <h2>7. Database Optimization</h2>
+    <p>One of the biggest improvements was query optimization. The app originally had N+1 problems in feed and profile fetching. This was fixed using efficient Django ORM patterns like <strong>select_related</strong> and batched filtering. This reduced unnecessary database calls and improved performance significantly.</p>
+
+    <h2>8. API Development</h2>
+    <p>The Django REST Framework layer was added to expose endpoints for posts, likes, follows, and profile information. This makes the project useful for mobile apps, frontend integrations, and scalable backend design.</p>
+
+    <h2>9. Testing and Quality</h2>
+    <p>A comprehensive automated test suite was implemented to validate authentication, CRUD logic, permissions, and edge cases. This improves project quality and reduces regression rate.</p>
+
+    <h2>10. Deployment and CI/CD</h2>
+    <p>Docker files were added for one-command deployment, and GitHub Actions was configured to run tests on push and pull requests. This allows a more professional software development workflow.</p>
+
+    <h2>11. Interview Summary</h2>
+    <p>"This project is a Django-based social media application. It includes user authentication, profiles, posts, likes, follow system, search, and feed generation. I upgraded it with REST APIs, optimized database queries, added automated tests, configured Docker deployment, and implemented GitHub Actions to automate validation. This project reflects full-stack development, backend engineering, deployment planning, and software quality practices."</p>
+
+    <h2>12. ATS-Friendly Resume Content</h2>
+    <ul>
+      <li>Django Developer with experience building full-stack social media and REST API applications.</li>
+      <li>Proficient in Python, Django, Django REST Framework, ORM, and database optimization.</li>
+      <li>Built user authentication, profile management, post upload, likes, follower logic, and search features.</li>
+      <li>Implemented test automation, query optimization, Docker deployment, and GitHub Actions CI/CD.</li>
+      <li>Strong understanding of full-stack web application architecture and deployment workflows.</li>
+    </ul>
+
+    <h2>13. Live Demo Setup</h2>
+    <p>To run the project locally:</p>
+    <ol>
+      <li>Install Python dependencies from requirements.txt</li>
+      <li>Apply migrations</li>
+      <li>Run the Django server</li>
+      <li>Use the demo users created by the seed command</li>
+    </ol>
+    <p class="small">Demo credentials: username starts with demo_1 to demo_40 and password is Demo@1234</p>
+
+    <h2>14. Conclusion</h2>
+    <p>This project demonstrates complete product development from front-end functionality to backend logic, performance tuning, testing, and deployment. It is a strong project to present in interviews because it shows both product thinking and engineering discipline.</p>
+  </div>
+</body>
+</html>
