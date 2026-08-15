@@ -10,51 +10,34 @@ import random
 # Create your views here.
 @login_required(login_url="signin")
 def index(request):
+    # OPTIMIZED: select_related avoids N+1 on Profile->User FK
     user_object = User.objects.get(username=request.user.username)
-    user_profile = Profile.objects.get(user=user_object)
+    user_profile = Profile.objects.select_related('user').get(user=user_object)
 
-    user_following_list = []
-    feed = []
+    # OPTIMIZED: Fetch all followed usernames in 1 query
+    user_following = FollowersCount.objects.filter(
+        follower=request.user.username
+    ).values_list('user', flat=True)
 
-    user_following = FollowersCount.objects.filter(follower=request.user.username)
+    # OPTIMIZED: Get all feed posts in 1 query with IN clause instead of N queries
+    feed_list = Post.objects.filter(user__in=list(user_following)).order_by('-created_at')
 
-    for users in user_following:
-        user_following_list.append(users.user) 
+    # OPTIMIZED: user suggestion - fetch all users at once
+    all_usernames = set(User.objects.values_list('username', flat=True))
+    following_set = set(user_following)
+    current_user_set = {request.user.username}
 
-    for usernames in user_following_list:
-        feed_lists = Post.objects.filter(user=usernames)
-        feed.append(feed_lists)
+    suggestion_usernames = [u for u in all_usernames if u not in following_set and u not in current_user_set]
+    random.shuffle(suggestion_usernames)
 
-    feed_list = list(chain(*feed))
+    # OPTIMIZED: Batch fetch profiles with select_related instead of N queries per profile
+    suggestion_username_profile_list = list(
+        Profile.objects.filter(
+            user__username__in=suggestion_usernames[:20]
+        ).select_related('user')
+    )[:8]
 
-    #user suggestion start
-    all_users = User.objects.all()
-    user_following_all = []
-
-    for user in user_following:
-        user_list = User.objects.get(username=user.user)
-        user_following_all.append(user_list)
-
-    new_suggestion_list = [x for x in list(all_users) if (x not in list(user_following_all))]
-    current_user = User.objects.filter(username=request.user.username)
-    final_suggestions_list = [x for x in list(new_suggestion_list) if (x not in list(current_user))]
-
-    random.shuffle(final_suggestions_list)
-
-    username_profile = []
-    username_profile_list = []
-
-    for users in final_suggestions_list:
-        username_profile.append(users.id)
-
-    for ids in username_profile:
-        profile_lists = Profile.objects.filter(id_user=ids)
-        username_profile_list.append(profile_lists)
-    
-    suggestion_username_profile_list = list(chain(*username_profile_list))
-
-
-    return render(request, "index.html", {'user_profile':user_profile, 'posts':feed_list, 'suggestion_username_profile_list':suggestion_username_profile_list[:8]})
+    return render(request, "index.html", {'user_profile':user_profile, 'posts':feed_list, 'suggestion_username_profile_list':suggestion_username_profile_list})
 
 @login_required(login_url="signin")
 def upload(request):
@@ -75,8 +58,9 @@ def upload(request):
 
 @login_required(login_url='signin')
 def search(request):
+    # OPTIMIZED: select_related avoids N+1
     user_object = User.objects.get(username=request.user.username)
-    user_profile = Profile.objects.get(user=user_object)
+    user_profile = Profile.objects.select_related('user').get(user=user_object)
 
     username_profile_list = []
     username = ""
@@ -85,18 +69,12 @@ def search(request):
         username = request.GET.get('username')
         
         if username:
-            username_object = User.objects.filter(username__icontains=username)
-
-            username_profile = []
-
-            for users in username_object:
-                username_profile.append(users.id)
-
-            for ids in username_profile:
-                profile_lists = Profile.objects.filter(id_user=ids)
-                username_profile_list.append(profile_lists)
-
-            username_profile_list = list(chain(*username_profile_list))
+            # OPTIMIZED: Batch fetch profiles using select_related in one query
+            username_profile_list = list(
+                Profile.objects.select_related('user').filter(
+                    user__username__icontains=username
+                )
+            )
 
     return render(request, 'search.html', {
         'user_profile': user_profile,
@@ -128,7 +106,8 @@ def like_post(request):
 @login_required(login_url="signin")
 def profile(request, pk):
     user_object = User.objects.get(username=pk)
-    user_profile = Profile.objects.get(user=user_object)
+    # OPTIMIZED: select_related avoids N+1
+    user_profile = Profile.objects.select_related('user').get(user=user_object)
     user_posts = Post.objects.filter(user=pk)
     user_post_length = len(user_posts)
 
@@ -140,8 +119,9 @@ def profile(request, pk):
     else:
         button_text = 'Follow'
 
-    user_followers = len(FollowersCount.objects.filter(user=pk))
-    user_following = len(FollowersCount.objects.filter(follower=pk))
+    # OPTIMIZED: Use count() instead of len() for database counting
+    user_followers = FollowersCount.objects.filter(user=pk).count()
+    user_following = FollowersCount.objects.filter(follower=pk).count()
 
 
 
@@ -178,7 +158,8 @@ def follow(request):
 
 @login_required(login_url="signin")
 def settings(request):
-    user_profile = Profile.objects.get(user=request.user)
+    # OPTIMIZED: select_related avoids N+1
+    user_profile = Profile.objects.select_related('user').get(user=request.user)
 
     if request.method == 'POST':
         if request.FILES.get('image') == None:
