@@ -29,8 +29,6 @@ class PostViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
-        if self.action == 'list':
-            qs = qs.select_related('user')
         return qs
 
     def perform_create(self, serializer):
