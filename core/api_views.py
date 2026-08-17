@@ -11,9 +11,11 @@ User = get_user_model()
 
 
 class UserProfileViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Profile.objects.select_related('user').order_by('id').all()
     serializer_class = ProfileSerializer
     permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Profile.objects.select_related('user').order_by('id').all()
 
     @action(detail=False, methods=['get'], url_path='me')
     def me(self, request):
@@ -23,13 +25,12 @@ class UserProfileViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class PostViewSet(viewsets.ModelViewSet):
-    queryset = Post.objects.order_by('-created_at').all()
     serializer_class = PostSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        qs = super().get_queryset()
-        return qs
+        # Do NOT use select_related on 'user' - it's a CharField, not a ForeignKey
+        return Post.objects.order_by('-created_at').all()
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user.username)
